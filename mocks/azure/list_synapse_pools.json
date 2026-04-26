@@ -1,0 +1,16 @@
+[
+  {
+    "workspace": "syn-demo",
+    "group": "rg-demo-data",
+    "location": "eastus"
+  }
+]
+---
+Pools in workspace 'syn-demo':
+[
+  {
+    "pool": "sqlpooldemo",
+    "status": "Online",
+    "sku": "DW100c"
+  }
+]

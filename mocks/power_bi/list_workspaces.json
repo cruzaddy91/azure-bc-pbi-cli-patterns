@@ -1,0 +1,19 @@
+{
+  "@odata.context": "http://wabi-us-east-redirect.analysis.windows.net/v1.0/myorg/$metadata#groups",
+  "value": [
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "name": "Demo Workspace",
+      "isReadOnly": false,
+      "isOnDedicatedCapacity": true,
+      "type": "Workspace"
+    },
+    {
+      "id": "44444444-4444-4444-4444-444444444444",
+      "name": "Reporting Sandbox",
+      "isReadOnly": false,
+      "isOnDedicatedCapacity": false,
+      "type": "Workspace"
+    }
+  ]
+}

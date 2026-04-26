@@ -1,0 +1,20 @@
+[
+  {
+    "name": "syn-demo",
+    "type": "Microsoft.Synapse/workspaces",
+    "location": "eastus",
+    "group": "rg-demo-data"
+  },
+  {
+    "name": "stdemodata",
+    "type": "Microsoft.Storage/storageAccounts",
+    "location": "eastus",
+    "group": "rg-demo-data"
+  },
+  {
+    "name": "kv-demo",
+    "type": "Microsoft.KeyVault/vaults",
+    "location": "eastus",
+    "group": "rg-demo-data"
+  }
+]

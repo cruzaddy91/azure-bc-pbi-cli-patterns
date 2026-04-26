@@ -1,0 +1,26 @@
+{
+  "@odata.context": "https://api.businesscentral.dynamics.com/v2.0/00000000-0000-0000-0000-000000000000/Production/api/v2.0/$metadata#companies/items",
+  "value": [
+    {
+      "id": "aaaaaaaa-1111-1111-1111-aaaaaaaaaaaa",
+      "number": "1000",
+      "displayName": "Bicycle",
+      "unitPrice": 4000.00,
+      "inventory": 12
+    },
+    {
+      "id": "bbbbbbbb-2222-2222-2222-bbbbbbbbbbbb",
+      "number": "1100",
+      "displayName": "Front Wheel",
+      "unitPrice": 450.00,
+      "inventory": 84
+    },
+    {
+      "id": "cccccccc-3333-3333-3333-cccccccccccc",
+      "number": "1110",
+      "displayName": "Rim",
+      "unitPrice": 100.00,
+      "inventory": 137
+    }
+  ]
+}

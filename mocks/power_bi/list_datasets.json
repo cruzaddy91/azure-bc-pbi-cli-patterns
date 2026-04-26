@@ -1,0 +1,17 @@
+{
+  "@odata.context": "http://wabi-us-east-redirect.analysis.windows.net/v1.0/myorg/$metadata#datasets",
+  "value": [
+    {
+      "id": "55555555-5555-5555-5555-555555555555",
+      "name": "Sales_Reporting",
+      "configuredBy": "svc-demo@example.com",
+      "isRefreshable": true
+    },
+    {
+      "id": "66666666-6666-6666-6666-666666666666",
+      "name": "Finance_Reporting",
+      "configuredBy": "svc-demo@example.com",
+      "isRefreshable": true
+    }
+  ]
+}
