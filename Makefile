@@ -28,7 +28,13 @@ test:
 
 lint:
 	@command -v shellcheck >/dev/null || { echo "shellcheck not installed"; exit 1; }
-	# -x follows sourced files. Without it every script that sources
-	# lib/common.sh raises SC1091 "not following", which is shellcheck saying it
-	# did not look rather than that anything is wrong.
-	shellcheck -x scripts/auth/*.sh scripts/azure/*.sh scripts/business_central/*.sh scripts/power_bi/*.sh lib/*.sh
+	# -x follows sourced files; without it every script that sources
+	# lib/common.sh raises SC1091, which is shellcheck saying it did not look
+	# rather than that anything is wrong.
+	#
+	# --source-path=SCRIPTDIR is what makes -x actually resolve. The scripts use
+	# `source "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"`, so the path
+	# is relative to the SCRIPT, not to the working directory. Without this flag
+	# shellcheck resolves ./../../lib/common.sh from the repo root, which points
+	# two levels above the repo and does not exist.
+	shellcheck -x --source-path=SCRIPTDIR scripts/auth/*.sh scripts/azure/*.sh scripts/business_central/*.sh scripts/power_bi/*.sh lib/*.sh
