@@ -18,7 +18,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Fail loudly if the tool is missing rather than skipping. A step that
       # quietly passes when its tool is absent is worse than no step at all:
