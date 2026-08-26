@@ -1,0 +1,86 @@
+# Gold-tier requirement: the workspace audit looks for a workflow whose filename
+# contains `security`, `codeql`, or `scan`.
+#
+# NOT CodeQL. CodeQL has no shell analyzer, and this repo is ten Bash scripts
+# with no other language in it. Pointing CodeQL at it would either fail on an
+# unsupported language or, worse, pass while analysing nothing.
+#
+# A secret scan is the failure mode that actually matters here. Every script
+# authenticates against Azure, Business Central, or Power BI, and the premise of
+# the repo is that it is safe to read because the mock responses are synthetic
+# and no tenant values are committed. This proves that on every push rather than
+# asserting it in the README.
+#
+# Uses `git grep`, which searches tracked files only and supports pathspec
+# exclusions, so there is no third-party action to pin and nothing to go stale.
+# Note the inverted exit codes: git grep returns 1 when it finds NOTHING, which
+# is the passing case here.
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret and tenant-value scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan tracked files for credential patterns
+        run: |
+          set -uo pipefail
+          fail=0
+
+          # -i matters. Shell convention is CLIENT_SECRET, not client_secret, and
+          # a case-sensitive pattern would never match a real one. Verified both
+          # directions before committing: clean tree passes, planted secret trips.
+          check() {
+            local label="$1"; shift
+            printf '%-34s' "$label"
+            if git grep -nIEi "$@" > /tmp/hits 2>/dev/null; then
+              echo "FOUND"
+              cat /tmp/hits
+              fail=1
+            else
+              echo "clean"
+            fi
+          }
+
+          # Tenant, client, workspace, and company ids are all GUIDs.
+          #
+          # mocks/ is excluded from THIS check only. Recorded responses are
+          # synthetic by construction and use obviously-patterned ids
+          # (aaaaaaaa-1111-..., all zeros); flagging those would mean the scan
+          # cries wolf on every run and gets ignored, which is worse than not
+          # having it. The credential-literal and token checks below still scan
+          # mocks/, so a real secret pasted there is still caught.
+          check "non-zero GUID" \
+            '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}' \
+            -- ':!.env.example' ':!*.md' ':!mocks/'
+
+          # An assigned literal, not a variable reference. The [^"$] guard keeps
+          # "${VAR}" and "$(cmd)" from tripping it.
+          check "assigned credential literal" \
+            '(client_secret|password|access_token|api[_-]?key)[[:space:]]*[=:][[:space:]]*["'"'"'][^"'"'"'$]{8,}' \
+            -- ':!.env.example' ':!*.md'
+
+          # JWT-shaped bearer tokens.
+          check "JWT-shaped token" 'eyJ[A-Za-z0-9_-]{20,}\.'
+
+          echo
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::secret scan found something that should not be committed"
+          else
+            echo "secret scan clean"
+          fi
+          exit $fail
