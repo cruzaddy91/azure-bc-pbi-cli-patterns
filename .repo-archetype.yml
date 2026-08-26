@@ -1,0 +1,17 @@
+# Repo archetype declaration. Read by automation/repo-audit/.
+# Declared, not detected: the repo says what it is, the audit never guesses.
+#
+# NOT python-service, despite sitting in portfolio/ next to repos that are. This
+# is a Bash and Azure CLI pattern library: lib/, scripts/, examples/, mocks/,
+# tests/, docs/. There is no src/ and there is no Python package, so declaring
+# python-service would fire layout.required_dir on a repo that is correct as it
+# stands.
+#
+# There is no shell archetype in automation/repo-audit/archetypes/. `content` is
+# the honest fit: no required directories, kebab-case naming, which every
+# directory here already satisfies. If a shell archetype is ever added, this
+# should move to it.
+archetype: content
+ecosystem: none
+
+exceptions: []
