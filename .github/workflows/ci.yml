@@ -1,0 +1,41 @@
+# Canonical name `ci.yml` on purpose: the workspace audit's ci_canonical_name
+# check looks for exactly this filename.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Public repo, so minutes are free and unmetered. This is here so a rapid second
+# push supersedes the first rather than both running to completion.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fail loudly if the tool is missing rather than skipping. A step that
+      # quietly passes when its tool is absent is worse than no step at all:
+      # it reports green while checking nothing.
+      - name: Verify shellcheck is available
+        run: |
+          command -v shellcheck >/dev/null 2>&1 || {
+            echo "::error::shellcheck not found on the runner"
+            exit 1
+          }
+          shellcheck --version
+
+      - name: Lint (shellcheck)
+        run: make lint
+
+      # Runs every example script with MOCK_MODE=1 against recorded responses
+      # and asserts non-empty output. No tenant or credentials required, which
+      # is the whole point of the mock layer.
+      - name: Smoke test (MOCK_MODE)
+        run: make test
