@@ -28,4 +28,7 @@ test:
 
 lint:
 	@command -v shellcheck >/dev/null || { echo "shellcheck not installed"; exit 1; }
-	shellcheck scripts/auth/*.sh scripts/azure/*.sh scripts/business_central/*.sh scripts/power_bi/*.sh lib/*.sh
+	# -x follows sourced files. Without it every script that sources
+	# lib/common.sh raises SC1091 "not following", which is shellcheck saying it
+	# did not look rather than that anything is wrong.
+	shellcheck -x scripts/auth/*.sh scripts/azure/*.sh scripts/business_central/*.sh scripts/power_bi/*.sh lib/*.sh
